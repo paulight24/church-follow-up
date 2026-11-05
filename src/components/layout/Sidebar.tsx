@@ -138,6 +138,7 @@ const navSections: NavSection[] = [
         permission: 'services.view',
         children: [
           { label: 'All Services', path: '/services', permission: 'services.view' },
+          { label: 'Smart AI Attendance', path: '/services/smart-attendance', permission: 'attendance.record' },
           { label: 'Attendance Reports', path: '/services/reports', permission: 'attendance.view_reports' },
         ],
       },

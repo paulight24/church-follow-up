@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/Table';
 import { formatDate, formatDateTime, formatPhone } from '@/lib/formatters';
 import { MemberAttendanceTab } from './MemberAttendanceTab';
+import { BiometricEnrollmentPanel } from './BiometricEnrollmentPanel';
 
 interface MemberProfileTabsProps {
   member: Member;
@@ -76,6 +77,7 @@ export function MemberProfileTabs({ member }: MemberProfileTabsProps) {
         <Tab value="follow-up">Follow-Up History</Tab>
         <Tab value="attendance">Attendance</Tab>
         <Tab value="escalations">Escalations</Tab>
+        <Tab value="biometrics">Biometrics</Tab>
       </TabList>
 
       {/* Overview Tab */}
@@ -287,6 +289,14 @@ export function MemberProfileTabs({ member }: MemberProfileTabsProps) {
           icon={AlertTriangle}
           title="Coming Soon"
           description={`Escalation details will be available from the Escalations feature. This member has ${member._count?.escalations ?? 0} escalation(s) on file.`}
+        />
+      </TabPanel>
+
+      {/* Biometrics Tab */}
+      <TabPanel value="biometrics">
+        <BiometricEnrollmentPanel
+          memberId={member.id}
+          memberName={`${member.firstName} ${member.lastName}`}
         />
       </TabPanel>
     </Tabs>

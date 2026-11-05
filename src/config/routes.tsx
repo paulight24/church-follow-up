@@ -72,6 +72,7 @@ const PublicPrayerRequestPage = lazy(() => import('@/features/prayer-requests/pa
 const ServicesPage = lazy(() => import('@/features/attendance/pages/ServicesPage').then(m => ({ default: m.ServicesPage })));
 const ServiceAttendancePage = lazy(() => import('@/features/attendance/pages/ServiceAttendancePage').then(m => ({ default: m.ServiceAttendancePage })));
 const AttendanceReportsPage = lazy(() => import('@/features/attendance/pages/AttendanceReportsPage').then(m => ({ default: m.AttendanceReportsPage })));
+const SmartAttendancePage = lazy(() => import('@/features/attendance/pages/SmartAttendancePage').then(m => ({ default: m.SmartAttendancePage })));
 
 // Events
 const ResourcePageListPage = lazy(() => import('@/features/resources/pages/ResourcePageListPage').then(m => ({ default: m.ResourcePageListPage })));
@@ -281,6 +282,9 @@ export function AppRoutes() {
             </Route>
             <Route element={<ProtectedRoute permission="attendance.view_reports" />}>
               <Route path="/services/reports" element={<AttendanceReportsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute permission="attendance.record" />}>
+              <Route path="/services/smart-attendance" element={<SmartAttendancePage />} />
             </Route>
 
             {/* Creative & Print. `/creative/new` is registered before
