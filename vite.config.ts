@@ -10,6 +10,16 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      // Two entries: the app, and the tiny read-only screen used by
+      // projectors, stream overlays and members' phones (src/screen-main.tsx).
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        screen: path.resolve(__dirname, 'screen.html'),
+      },
+    },
+  },
   server: {
     proxy: {
       '/api': {

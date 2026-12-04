@@ -5,6 +5,14 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
+        "source": "/display/**",
+        "destination": "/screen.html"
+      },
+      {
+        "source": "/follow/**",
+        "destination": "/screen.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
@@ -25,7 +33,7 @@
       },
       {
         "comment": "The SPA shell carries the SEO meta and the hashed asset references. Caching it hard would serve a stale index.html pointing at deleted bundles after a deploy.",
-        "source": "/index.html",
+        "source": "/@(index|screen).html",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }
         ]

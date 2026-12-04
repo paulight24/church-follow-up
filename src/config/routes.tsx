@@ -107,6 +107,15 @@ const PublicListenerPage = lazy(() => import('@/features/live-translation/pages/
 const LiveTranslationHistoryPage = lazy(() => import('@/features/live-translation/pages/LiveTranslationHistoryPage').then(m => ({ default: m.LiveTranslationHistoryPage })));
 const LiveTranslationSettingsPage = lazy(() => import('@/features/live-translation/pages/LiveTranslationSettingsPage').then(m => ({ default: m.LiveTranslationSettingsPage })));
 
+// Service Studio (scripture, songs, devotional on the church screen). Every
+// page is its own lazy chunk: the projector/overlay/member pages load only
+// the display shell, and none of this is in the bundle ordinary pages load.
+const ServiceStudioPage = lazy(() => import('@/features/service-studio/pages/ServiceStudioPage').then(m => ({ default: m.ServiceStudioPage })));
+const StudioLibraryPage = lazy(() => import('@/features/service-studio/pages/StudioLibraryPage').then(m => ({ default: m.StudioLibraryPage })));
+const StudioRemotePage = lazy(() => import('@/features/service-studio/pages/StudioRemotePage').then(m => ({ default: m.StudioRemotePage })));
+const StudioDisplayPage = lazy(() => import('@/features/service-studio/pages/DisplayPage').then(m => ({ default: m.DisplayPage })));
+const StudioFollowPage = lazy(() => import('@/features/service-studio/pages/FollowPage').then(m => ({ default: m.FollowPage })));
+
 // Reports
 const ReportsPage = lazy(() => import('@/features/reports/pages/ReportsPage').then(m => ({ default: m.ReportsPage })));
 
@@ -187,6 +196,16 @@ export function AppRoutes() {
           {/* Deliberately as short as /e/ for the same reason: it is printed. */}
           <Route path="/r/:slug" element={<PublicResourcePage />} />
           <Route path="/live/:slug" element={<PublicListenerPage />} />
+        </Route>
+
+        {/* Service Studio screens: read-only, no sign-in. /display/<token> is
+            the projector or stream overlay; /follow/<church> is for members. */}
+        <Route path="/display/:token" element={<StudioDisplayPage />} />
+        <Route path="/follow/:slug" element={<StudioFollowPage />} />
+
+        {/* Phone remote: signed-in, but outside the app shell so it is all buttons. */}
+        <Route element={<ProtectedRoute permission="service_studio.operate" />}>
+          <Route path="/service-studio/remote" element={<StudioRemotePage />} />
         </Route>
 
         {/* Protected routes */}
@@ -347,6 +366,12 @@ export function AppRoutes() {
             {/* Notifications */}
             <Route element={<ProtectedRoute permission="notifications.view" />}>
               <Route path="/notifications" element={<NotificationsPage />} />
+            </Route>
+
+            {/* Service Studio (operator console + library) */}
+            <Route element={<ProtectedRoute permission={['service_studio.view', 'service_studio.operate', 'service_studio.configure']} />}>
+              <Route path="/service-studio" element={<ServiceStudioPage />} />
+              <Route path="/service-studio/library" element={<StudioLibraryPage />} />
             </Route>
 
             {/* Live Translation (operator console) */}

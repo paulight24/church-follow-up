@@ -20,6 +20,7 @@ import {
   Heart,
   Inbox,
   Languages,
+  Presentation,
   LayoutDashboard,
   LayoutTemplate,
   Megaphone,
@@ -39,6 +40,8 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+
+const SERVICE_STUDIO_ENABLED = import.meta.env.VITE_SERVICE_STUDIO_ENABLED === 'true';
 import { cn } from '@/lib/cn';
 import { useAuth } from '@/hooks/useAuth';
 import { AccordionItem } from '@/components/ui/Accordion';
@@ -165,6 +168,22 @@ const navSections: NavSection[] = [
     id: 'communications',
     label: 'Communications',
     items: [
+      // Service Studio ships dark: the menu entry appears only where the
+      // deployment has switched the module on (the API has its own switch).
+      ...(SERVICE_STUDIO_ENABLED
+        ? [
+          {
+            label: 'Service Studio',
+            path: '/service-studio',
+            icon: Presentation,
+            permission: ['service_studio.view', 'service_studio.operate', 'service_studio.configure'],
+            children: [
+              { label: 'Run a service', path: '/service-studio', permission: ['service_studio.view', 'service_studio.operate', 'service_studio.configure'] },
+              { label: 'Library', path: '/service-studio/library', permission: ['service_studio.view', 'service_studio.operate', 'service_studio.configure'] },
+            ],
+          },
+          ]
+        : []),
       {
         label: 'Live Translation',
         path: '/live-translation',
