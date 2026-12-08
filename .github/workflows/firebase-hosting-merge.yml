@@ -20,6 +20,9 @@ jobs:
       - run: npm run build
         env:
           VITE_API_URL: https://church-followup.e4wtech.com/api/v1
+          # Shows the Service Studio menu entry. The API has its own switch
+          # (SERVICE_STUDIO_ENABLED) and each church then turns it on.
+          VITE_SERVICE_STUDIO_ENABLED: "true"
           VITE_FIREBASE_API_KEY: AIzaSyDEn8eiourpxrV7Wy7FPBDbT_AeQHQNWxU
           VITE_FIREBASE_AUTH_DOMAIN: church-follow-up-dev.firebaseapp.com
           VITE_FIREBASE_PROJECT_ID: church-follow-up-dev

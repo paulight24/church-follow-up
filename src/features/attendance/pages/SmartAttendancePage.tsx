@@ -437,7 +437,7 @@ export function SmartAttendancePage() {
                   <label className="mb-1 block text-xs font-medium text-slate-600">Service</label>
                   <Select
                     value={selectedServiceId}
-                    onChange={setSelectedServiceId}
+                    onChange={(e) => setSelectedServiceId(e.target.value)}
                     options={serviceOptions}
                     placeholder="Select a service…"
                     disabled={isScanning}
@@ -447,7 +447,7 @@ export function SmartAttendancePage() {
                   <label className="mb-1 block text-xs font-medium text-slate-600">Camera</label>
                   <Select
                     value={selectedCameraId}
-                    onChange={setSelectedCameraId}
+                    onChange={(e) => setSelectedCameraId(e.target.value)}
                     options={cameraOptions}
                     placeholder="Default camera"
                     disabled={isScanning}
@@ -474,7 +474,7 @@ export function SmartAttendancePage() {
                 )}
                 <Button
                   variant="ghost"
-                  size="icon"
+                  size="sm"
                   title="Refresh camera list"
                   onClick={listCameras}
                   disabled={isScanning}
