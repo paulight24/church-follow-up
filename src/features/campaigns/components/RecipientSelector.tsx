@@ -94,7 +94,7 @@ export function RecipientSelector({ value, onChange, campaignId }: RecipientSele
   }
 
   const modeOptions: Array<{ value: Mode; label: string; description: string; icon: typeof Users }> = [
-    { value: 'all', label: 'All Members', description: 'Every member with email consent on file', icon: Users },
+    { value: 'all', label: 'All Members', description: 'Everyone in your database with an email address (not opted out)', icon: Users },
     { value: 'criteria', label: 'By Criteria', description: 'Department, cell group, team, first-timers', icon: Filter },
     { value: 'custom', label: 'Specific Members', description: 'Search and hand-pick recipients', icon: UserCheck },
   ];

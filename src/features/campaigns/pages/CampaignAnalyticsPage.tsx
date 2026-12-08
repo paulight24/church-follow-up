@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BarChart3, ShieldCheck, Send, CalendarClock, Ban } from 'lucide-react';
+import { BarChart3, ShieldCheck, Send, CalendarClock, Ban, Eye, X } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -44,6 +44,7 @@ export function CampaignAnalyticsPage() {
 
   const [scheduledDate, setScheduledDate] = useState('');
   const [confirmAction, setConfirmAction] = useState<'send' | 'cancel' | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   const { data: campaign, isLoading: isLoadingCampaign } = useQuery({
     queryKey: ['campaigns', id],
@@ -133,7 +134,19 @@ export function CampaignAnalyticsPage() {
         title={campaign.name}
         subtitle={campaign.subject}
         breadcrumbs={[{ label: 'Campaigns', href: '/campaigns' }, { label: campaign.name }]}
-        actions={<StatusBadge status={campaign.status} type="campaign" />}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Eye className="h-4 w-4" />}
+              onClick={() => setShowPreview(true)}
+            >
+              Preview Email
+            </Button>
+            <StatusBadge status={campaign.status} type="campaign" />
+          </div>
+        }
       />
 
       {canDispatch && (
@@ -278,6 +291,50 @@ export function CampaignAnalyticsPage() {
         confirmText="Cancel Campaign"
         variant="danger"
       />
+
+      {/* Email preview modal — renders htmlContent in a sandboxed iframe */}
+      {showPreview && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setShowPreview(false)}
+        >
+          <div
+            className="relative flex h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Email Preview</p>
+                <p className="text-xs text-slate-500">Exactly as recipients will see it</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPreview(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden bg-slate-100 p-4">
+              <div className="h-full overflow-auto rounded-lg bg-white shadow-sm">
+                <div className="border-b border-slate-200 px-4 py-2.5">
+                  <p className="text-xs text-slate-500">
+                    <span className="font-medium text-slate-700">Subject: </span>
+                    {campaign.subject}
+                  </p>
+                </div>
+                <iframe
+                  srcDoc={`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:24px;font-family:Georgia,serif;background:#f1f5f9}*{box-sizing:border-box}</style></head><body>${campaign.htmlContent}</body></html>`}
+                  sandbox="allow-same-origin"
+                  title="Email preview"
+                  className="h-full w-full"
+                  style={{ minHeight: '600px', border: 'none' }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

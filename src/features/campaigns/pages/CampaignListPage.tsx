@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Eye, Pencil, Trash2, Megaphone } from 'lucide-react';
+import { Plus, Eye, Pencil, Trash2, Megaphone, Mail, X } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -46,6 +46,7 @@ export function CampaignListPage() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [previewCampaign, setPreviewCampaign] = useState<{ subject: string; htmlContent: string } | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['campaigns', { status, page }],
@@ -168,6 +169,19 @@ export function CampaignListPage() {
                         >
                           View
                         </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leftIcon={<Mail className="h-3.5 w-3.5" />}
+                          onClick={() =>
+                            setPreviewCampaign({
+                              subject: campaign.subject,
+                              htmlContent: campaign.htmlContent ?? '',
+                            })
+                          }
+                        >
+                          Preview
+                        </Button>
                         {campaign.status === 'DRAFT' && canCreate && (
                           <Button
                             variant="ghost"
@@ -221,6 +235,50 @@ export function CampaignListPage() {
         confirmText="Delete"
         variant="danger"
       />
+
+      {/* Email preview modal — renders htmlContent in a sandboxed iframe */}
+      {previewCampaign && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setPreviewCampaign(null)}
+        >
+          <div
+            className="relative flex h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Email Preview</p>
+                <p className="text-xs text-slate-500">Exactly as recipients will see it</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewCampaign(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden bg-slate-100 p-4">
+              <div className="h-full overflow-auto rounded-lg bg-white shadow-sm">
+                <div className="border-b border-slate-200 px-4 py-2.5">
+                  <p className="text-xs text-slate-500">
+                    <span className="font-medium text-slate-700">Subject: </span>
+                    {previewCampaign.subject}
+                  </p>
+                </div>
+                <iframe
+                  srcDoc={`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:24px;font-family:Georgia,serif;background:#f1f5f9}*{box-sizing:border-box}</style></head><body>${previewCampaign.htmlContent}</body></html>`}
+                  sandbox="allow-same-origin"
+                  title="Email preview"
+                  className="h-full w-full"
+                  style={{ minHeight: '600px', border: 'none' }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
