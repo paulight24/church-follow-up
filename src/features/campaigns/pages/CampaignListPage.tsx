@@ -249,7 +249,7 @@ export function CampaignListPage() {
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Email Preview</p>
-                <p className="text-xs text-slate-500">Exactly as recipients will see it</p>
+                <p className="text-xs text-slate-500">Exactly as recipients see it &mdash; sample name shown</p>
               </div>
               <button
                 type="button"
@@ -268,7 +268,7 @@ export function CampaignListPage() {
                   </p>
                 </div>
                 <iframe
-                  srcDoc={`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:24px;font-family:Georgia,serif;background:#f1f5f9}*{box-sizing:border-box}</style></head><body>${previewCampaign.htmlContent}</body></html>`}
+                  srcDoc={`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:24px;font-family:Georgia,serif;background:#f1f5f9}*{box-sizing:border-box}</style></head><body>${previewCampaign.htmlContent.replace(/\{\{firstName\}\}/g, 'Sarah')}</body></html>`}
                   sandbox="allow-same-origin"
                   title="Email preview"
                   className="h-full w-full"
