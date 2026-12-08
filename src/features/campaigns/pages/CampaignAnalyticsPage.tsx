@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BarChart3, ShieldCheck, Send, CalendarClock, Ban, Eye, X } from 'lucide-react';
+import { BarChart3, ShieldCheck, Send, CalendarClock, Ban, Eye, X, RefreshCw } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -43,7 +43,7 @@ export function CampaignAnalyticsPage() {
   const canUpdate = usePermission('campaigns.update');
 
   const [scheduledDate, setScheduledDate] = useState('');
-  const [confirmAction, setConfirmAction] = useState<'send' | 'cancel' | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'send' | 'cancel' | 'retry' | null>(null);
   const [showPreview, setShowPreview] = useState(false);
 
   const { data: campaign, isLoading: isLoadingCampaign } = useQuery({
@@ -104,6 +104,16 @@ export function CampaignAnalyticsPage() {
       toast({ title: 'Could not cancel campaign', description: error?.response?.data?.message, variant: 'error' }),
   });
 
+  const retryMutation = useMutation({
+    mutationFn: () => campaignsApi.retryCampaignFailed(id as string),
+    onSuccess: () => {
+      toast({ title: 'Retrying failed recipients…', variant: 'success' });
+      invalidate();
+    },
+    onError: (error: any) =>
+      toast({ title: 'Could not retry failed', description: error?.response?.data?.message, variant: 'error' }),
+  });
+
   if (isLoadingCampaign || !id) {
     return (
       <div className="flex justify-center py-24">
@@ -124,8 +134,9 @@ export function CampaignAnalyticsPage() {
   }
 
   const isApproved = Boolean(campaign.approvedById);
-  const canDispatch = ['DRAFT', 'SCHEDULED'].includes(campaign.status);
-  const canCancel = !['SENT', 'CANCELLED'].includes(campaign.status);
+  const canDispatch = ['DRAFT', 'SCHEDULED', 'PARTIAL'].includes(campaign.status);
+  const canRetryFailed = ['SENT', 'PARTIAL', 'FAILED'].includes(campaign.status);
+  const canCancel = !['SENT', 'PARTIAL', 'CANCELLED'].includes(campaign.status);
   const recipients = campaign.recipients ?? [];
 
   return (
@@ -148,6 +159,30 @@ export function CampaignAnalyticsPage() {
           </div>
         }
       />
+
+      {canRetryFailed && analytics && (analytics as any).FAILED > 0 && (
+        <Card className="border-amber-200 bg-amber-50">
+          <CardContent className="flex flex-wrap items-center gap-3 py-4">
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-amber-900">
+                {(analytics as any).FAILED} recipient{(analytics as any).FAILED !== 1 ? 's' : ''} failed to receive this email
+              </p>
+              <p className="text-xs text-amber-700">Emails are now sent in rate-limited batches. Click Retry to resend to those who missed it.</p>
+            </div>
+            {canSend && (
+              <Button
+                variant="outline"
+                className="border-amber-500 text-amber-800 hover:bg-amber-100"
+                leftIcon={<RefreshCw className="h-4 w-4" />}
+                isLoading={retryMutation.isPending}
+                onClick={() => setConfirmAction('retry')}
+              >
+                Retry Failed ({(analytics as any).FAILED})
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {canDispatch && (
         <Card>
@@ -290,6 +325,15 @@ export function CampaignAnalyticsPage() {
         message="This will cancel the campaign. It cannot be resumed afterward."
         confirmText="Cancel Campaign"
         variant="danger"
+      />
+      <ConfirmDialog
+        isOpen={confirmAction === 'retry'}
+        onClose={() => setConfirmAction(null)}
+        onConfirm={() => retryMutation.mutate()}
+        title="Retry failed recipients"
+        message="This will resend the email to all recipients whose delivery failed. Emails are now sent in batches to avoid rate limits."
+        confirmText="Retry Failed"
+        variant="warning"
       />
 
       {/* Email preview modal — renders htmlContent in a sandboxed iframe */}

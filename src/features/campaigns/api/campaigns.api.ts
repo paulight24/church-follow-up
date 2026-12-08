@@ -52,6 +52,10 @@ export const campaignsApi = {
     return api.post(`/campaigns/${id}/cancel`);
   },
 
+  retryCampaignFailed(id: string): Promise<AxiosResponse<Campaign>> {
+    return api.post(`/campaigns/${id}/retry-failed`);
+  },
+
   getRecipients(
     id: string,
     params?: { page?: number; pageSize?: number; status?: string },

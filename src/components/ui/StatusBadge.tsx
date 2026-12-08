@@ -38,6 +38,8 @@ const statusMaps: Record<StatusType, Record<string, BadgeVariant>> = {
     SCHEDULED: 'info',
     SENDING: 'warning',
     SENT: 'success',
+    PARTIAL: 'warning',
+    CANCELLED: 'gray',
     FAILED: 'danger',
   },
   announcement: {
