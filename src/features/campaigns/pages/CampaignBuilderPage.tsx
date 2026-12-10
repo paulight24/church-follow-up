@@ -264,7 +264,7 @@ export function CampaignBuilderPage() {
 
   const teamOptions = (teams ?? []).map((t) => ({ label: t.name, value: t.id }));
   const isApproved = Boolean(campaign?.approvedById) || approveMutation.isSuccess;
-  const isEditingLocked = Boolean(campaign) && campaign!.status !== 'DRAFT';
+  const isEditingLocked = Boolean(campaign) && !['DRAFT', 'SCHEDULED'].includes(campaign!.status);
 
   if (editId && isLoadingCampaign) {
     return (
