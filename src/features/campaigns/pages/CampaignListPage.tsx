@@ -182,7 +182,7 @@ export function CampaignListPage() {
                         >
                           Preview
                         </Button>
-                        {campaign.status === 'DRAFT' && canCreate && (
+                        {['DRAFT', 'SCHEDULED'].includes(campaign.status) && canCreate && (
                           <Button
                             variant="ghost"
                             size="sm"
